@@ -41,8 +41,10 @@ struct Shared {
     motion: AtomicU8,
     /// The text scale's `f32` bits; 0 unknown (no usable scale is 0.0).
     text_scale: AtomicU32,
-    /// Raised each time the theme, contrast, reduced motion or text scale changes; layout and icon
-    /// changes leave it.
+    /// Packed OS accent colour: `0` unknown, otherwise `0xFF00_0000 | (r << 16) | (g << 8) | b`.
+    accent: AtomicU32,
+    /// Raised each time the theme, contrast, reduced motion, text scale or accent colour changes;
+    /// layout and icon changes leave it.
     generation: AtomicU64,
     active: AtomicBool,
     /// True once the source has answered, found no answer, or been cancelled.
@@ -66,6 +68,7 @@ impl Shared {
             contrast: AtomicU8::new(0),
             motion: AtomicU8::new(0),
             text_scale: AtomicU32::new(0),
+            accent: AtomicU32::new(0),
             generation: AtomicU64::new(0),
             active: AtomicBool::new(active),
             settled: Mutex::new(false),
@@ -132,6 +135,13 @@ impl Shared {
     #[cfg(not(target_arch = "wasm32"))]
     fn publish_motion(&self, reduced: bool) {
         self.publish_code(&self.motion, if reduced { 2 } else { 1 });
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    fn publish_accent(&self, [r, g, b]: [u8; 3]) {
+        let packed = 0xFF00_0000 | (u32::from(r) << 16) | (u32::from(g) << 8) | u32::from(b);
+        if self.accent.swap(packed, Ordering::AcqRel) != packed {
+            self.changed();
+        }
     }
     /// `None` is no scaling: the desktop's value is out of range, or there is none.
     #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
@@ -295,9 +305,21 @@ impl Watcher {
     ///
     /// `None` where the platform does not say: other Linux desktops, macOS, Windows and the web,
     /// which scale the whole display instead.
+    /// The desktop text scale as the watcher last heard it; see [`Watcher::text_scale`].
     pub fn text_scale(&self) -> Option<f32> {
         let bits = self.shared.text_scale.load(Ordering::Acquire);
         (bits != 0).then(|| f32::from_bits(bits))
+    }
+    /// The OS's accent colour as opaque sRGB `[r, g, b]`.
+    ///
+    /// - Linux and the BSDs: the portal's `org.freedesktop.appearance` `accent-color`.
+    /// - Windows: `UISettings::GetColorValue(UIColorType::Accent)`.
+    /// - macOS: `NSColor::controlAccentColor` converted to sRGB.
+    ///
+    /// `None` until an answer arrives, when the system reports none, or on targets without a watcher.
+    pub fn accent(&self) -> Option<[u8; 3]> {
+        let packed = self.shared.accent.load(Ordering::Acquire);
+        (packed != 0).then(|| [(packed >> 16) as u8, (packed >> 8) as u8, packed as u8])
     }
     /// Block until the first answer is known, then return it; at most `timeout`.
     ///

@@ -295,6 +295,8 @@ pub struct SystemAppearance {
     pub contrast: Option<Contrast>,
     /// Whether the OS asks for reduced motion.
     pub reduced_motion: Option<bool>,
+    /// The OS's accent colour, opaque sRGB.
+    pub accent: Option<crate::Rgba>,
 }
 
 /// What an app paints for a selection.

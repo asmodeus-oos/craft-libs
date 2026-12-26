@@ -14,6 +14,8 @@ pub struct Reading {
     pub contrast: Option<Contrast>,
     /// True when the user asks for reduced motion.
     pub reduced_motion: Option<bool>,
+    /// The OS's accent colour as opaque sRGB `[r, g, b]`.
+    pub accent: Option<[u8; 3]>,
 }
 
 impl From<Reading> for craft_theme::SystemAppearance {
@@ -28,6 +30,7 @@ impl From<Reading> for craft_theme::SystemAppearance {
                 Contrast::High => craft_theme::Contrast::High,
             }),
             reduced_motion: reading.reduced_motion,
+            accent: reading.accent.map(|[r, g, b]| craft_theme::Rgba::rgb(r, g, b)),
         }
     }
 }
@@ -171,7 +174,12 @@ impl SystemReader {
         };
         #[cfg(target_arch = "wasm32")]
         {
-            Reading { theme, contrast: super::browser_contrast().or(contrast), reduced_motion: super::browser_reduced_motion().or(reduced_motion) }
+            Reading {
+                theme,
+                contrast: super::browser_contrast().or(contrast),
+                reduced_motion: super::browser_reduced_motion().or(reduced_motion),
+                accent: None,
+            }
         }
         #[cfg(not(target_arch = "wasm32"))]
         {
@@ -180,6 +188,7 @@ impl SystemReader {
                 theme: watcher.and_then(Watcher::current).or(theme),
                 contrast: watcher.and_then(Watcher::contrast).or(contrast),
                 reduced_motion: watcher.and_then(Watcher::reduced_motion).or(reduced_motion),
+                accent: watcher.and_then(Watcher::accent),
             }
         }
     }

@@ -16,6 +16,7 @@ const WM: &str = "org.gnome.desktop.wm.preferences";
 const LAYOUT_KEY: &str = "button-layout";
 const ICONS_KEY: &str = "icon-theme";
 const CONTRAST_KEY: &str = "contrast";
+const ACCENT_KEY: &str = "accent-color";
 const MOTION_KEY: &str = "reduced-motion";
 const ANIMATIONS_KEY: &str = "enable-animations";
 const KDE: &str = "org.kde.kdeglobals.KDE";
@@ -67,6 +68,23 @@ fn decode_contrast(namespace: &str, value: &Value<'_>) -> Option<Contrast> {
 }
 fn contrast_reply(value: &Value<'_>, legacy: bool) -> Option<Contrast> {
     decode_contrast(STANDARD, unwrap_legacy(value, legacy)?)
+}
+// FreeDesktop Settings portal `accent-color` is `(ddd)` in sRGB 0.0..=1.0; out-of-range values
+// mean no preference.
+fn decode_accent(namespace: &str, value: &Value<'_>) -> Option<[u8; 3]> {
+    if namespace != STANDARD {
+        return None;
+    }
+    let Value::Structure(fields) = value else { return None };
+    let [Value::F64(r), Value::F64(g), Value::F64(b)] = fields.fields() else { return None };
+    if [*r, *g, *b].iter().any(|c| !c.is_finite() || !(0.0..=1.0).contains(c)) {
+        return None;
+    }
+    let ch = |v: f64| (v * 255.0).round().clamp(0.0, 255.0) as u8;
+    Some([ch(*r), ch(*g), ch(*b)])
+}
+fn accent_reply(value: &Value<'_>, legacy: bool) -> Option<[u8; 3]> {
+    decode_accent(STANDARD, unwrap_legacy(value, legacy)?)
 }
 // Whether motion is reduced: the portal's `reduced-motion` (1 reduced; other values are no
 // preference), GNOME's `enable-animations` boolean, inverted, or KDE's `AnimationDurationFactor`
@@ -326,6 +344,11 @@ impl Answers {
                     shared.publish_contrast(contrast);
                 }
             }
+            (STANDARD, ACCENT_KEY) => {
+                if let Some(accent) = decode_accent(namespace, value) {
+                    shared.publish_accent(accent);
+                }
+            }
             (GNOME, TEXT_SCALE_KEY) if shared.gnome => {
                 if let Some(scale) = decode_text_scale(value) {
                     shared.publish_text_scale(scale);
@@ -410,22 +433,29 @@ async fn watch_connection(shared: &Shared, fallbacks: &mut Fallbacks, connected:
         subscribe(&connection, rule(LAYOUT_KEY), 8).await?,
         subscribe(&connection, rule(ICONS_KEY), 8).await?,
         subscribe(&connection, rule(CONTRAST_KEY), 8).await?,
+        subscribe(&connection, rule(ACCENT_KEY), 8).await?,
         subscribe(&connection, rule(MOTION_KEY), 8).await?,
         subscribe(&connection, rule(ANIMATIONS_KEY), 8).await?,
         subscribe(&connection, rule(KDE_MOTION_KEY), 8).await?,
         subscribe(&connection, rule(TEXT_SCALE_KEY), 8).await?,
     ];
     let mut owners = subscribe(&connection, owner_rule(), 8).await?;
-    // Concurrent reads, so contrast, motion and text scale are known by the time the theme
+    // Concurrent reads, so contrast, motion, accent and text scale are known by the time the theme
     // settles `wait_first` without adding round trips before it.
-    let (((standard, gnome), (contrast, (motion, gnome_motion, kde_motion))), text_scale) = zip(
+    let ((((standard, gnome), (contrast, (motion, gnome_motion, kde_motion))), accent), text_scale) = zip(
         zip(
-            zip(read(&connection, STANDARD, shared.gnome), read(&connection, GNOME, shared.gnome)),
-            zip(read_with(&connection, STANDARD, CONTRAST_KEY, contrast_reply), read_motion(&connection)),
+            zip(
+                zip(read(&connection, STANDARD, shared.gnome), read(&connection, GNOME, shared.gnome)),
+                zip(read_with(&connection, STANDARD, CONTRAST_KEY, contrast_reply), read_motion(&connection)),
+            ),
+            read_with(&connection, STANDARD, ACCENT_KEY, accent_reply),
         ),
         read_text_scale(&connection, shared.gnome),
     )
     .await;
+    if let Some(accent) = accent {
+        shared.publish_accent(accent);
+    }
     let mut answers = Answers { standard, gnome, motion, gnome_motion, kde_motion };
     publish_first_reads(shared, fallbacks, contrast, &answers, text_scale);
     match combined(standard, gnome) {
