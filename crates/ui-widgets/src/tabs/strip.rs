@@ -1013,7 +1013,7 @@ impl<'a, K: Clone + Eq + Hash + Send + Sync + std::fmt::Debug + 'static> TabStri
         let rect = Flow::new(cx.core.content_rect, cx.flow.is_rtl()).span(start + side, width - 2.0 * side);
         if let Some(height) = cx.style.underline_height {
             let bar = Rect::from_min_max(Pos2::new(rect.left(), rect.bottom() - height), rect.right_bottom());
-            ui.draw().fill(&PaintShape::Rect(bar, egui::CornerRadius::ZERO), cx.style.underline);
+            ui.draw().fill(&PaintShape::Rect(bar, egui::CornerRadius::same(2)), cx.style.underline);
             return;
         }
         let y = rect.bottom() - cx.style.underline_inset;

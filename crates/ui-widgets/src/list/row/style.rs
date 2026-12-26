@@ -317,7 +317,7 @@ impl RowStyleCx for StyleCx<'_> {
     }
 
     fn command_row_look(&self) -> SurfaceLook {
-        SurfaceLook::new(self.command_row_surface()).radius(egui::CornerRadius::ZERO)
+        SurfaceLook::new(self.command_row_surface()).radius(crate::style::UiTokens::corner(self.tokens.shape.radius.control))
     }
 
     fn row_ink(&self, base: Rgba) -> Stateful<StyleColor> {

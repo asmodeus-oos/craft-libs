@@ -1183,7 +1183,7 @@ impl<K: Clone + Eq + Hash + Send + Sync + 'static> Component for TileGrid<'_, K>
             }
             if placed.pinned {
                 let draw = ui.draw();
-                draw.fill(&PaintShape::Rect(rect, CornerRadius::ZERO), style.pinned);
+                draw.fill(&PaintShape::Rect(rect, CornerRadius::same(6)), style.pinned);
                 draw.edge_rule(RuleKind::Divider, rect, RectSide::Bottom);
             }
             let selected = group.selectable && cx.collection_selection().is_some_and(|held| held.contains(&group.key));

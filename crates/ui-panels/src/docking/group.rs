@@ -784,7 +784,7 @@ impl<P: Clone + PartialEq + Debug + Hash + Send + Sync + 'static> Component for 
             if body.is_positive() {
                 let draw = ui.draw();
                 let band = Rect::from_min_max(body.left_top(), Pos2::new(body.right(), body.top() + draw.width(StrokeWidth::Thin)));
-                draw.fill(&PaintShape::Rect(band, egui::CornerRadius::ZERO), cx.style.current);
+                draw.fill(&PaintShape::Rect(band, egui::CornerRadius::same(2)), cx.style.current);
             }
         }
     }

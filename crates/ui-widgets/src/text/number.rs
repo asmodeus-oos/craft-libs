@@ -26,7 +26,7 @@ use craft_behavior::{
     PressPhase, Preview, Sense, ValueDrag, decimals_for_step,
 };
 use craft_theme::{Flags, Rgba, Stateful, States};
-use egui::{CornerRadius, Rect, Vec2};
+use egui::{Rect, Vec2};
 use std::marker::PhantomData;
 use std::ops::RangeInclusive;
 use std::sync::Arc;
@@ -1169,7 +1169,7 @@ impl<V: NumberValue + 'static> Component for NumberField<'_, V> {
         let mut surface = field.surface.clone();
         if key.status_zoom {
             surface.kind = None;
-            surface.radius = CornerRadius::ZERO;
+            surface.radius = crate::style::UiTokens::corner(cx.tokens.shape.radius.control);
             // Use the theme's recessed field color; focus and invalid states still use the usual borders.
             surface.fill = Stateful::new(cx.color(cx.tokens.color.surface.sunken));
             let clear = cx.color(Rgba::TRANSPARENT);

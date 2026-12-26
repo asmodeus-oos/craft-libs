@@ -1469,7 +1469,7 @@ impl Component for Canvas<'_> {
     /// then the slot of the controls on the `CanvasLayer::UnderControls` layer, and shows the rulers over the canvas's rect.
     fn paint(&mut self, ui: &mut PaintUi<'_>, cx: &Cx<'_, Self>) {
         if let Some(ground) = self.ground {
-            ui.draw().data_fill(&crate::primitives::PaintShape::Rect(cx.content_rect, egui::CornerRadius::ZERO), ground);
+            ui.draw().data_fill(&crate::primitives::PaintShape::Rect(cx.content_rect, egui::CornerRadius::same(8)), ground);
         }
         self.picture = Some(ui.reserve_slot(cx.content_rect));
         self.underlay = Some(ui.reserve_slot(cx.content_rect));

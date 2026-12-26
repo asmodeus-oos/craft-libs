@@ -508,7 +508,7 @@ impl Component for GalleryTile<'_> {
             let draw = ui.draw();
             // The fill goes under the edge, not inside it: `accent.soft` is translucent in some themes, and a solid
             // edge-coloured fill under it would show through. A rect stroke paints inside its rect.
-            let shape = PaintShape::Rect(outer, CornerRadius::ZERO);
+            let shape = PaintShape::Rect(outer, CornerRadius::same(6));
             draw.fill(&shape, cx.style.fill);
             draw.stroke(&shape, craft_ui::primitives::StrokeWidth::Thin, cx.style.edge);
         }

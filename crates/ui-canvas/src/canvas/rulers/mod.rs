@@ -764,7 +764,7 @@ impl Component for Rulers<'_> {
         let (top, left, corner) = strips(cx.rect, style.thickness);
         let zero = Self::zero_of(cx.value());
         let space = self.space;
-        let rect = |rect: Rect| PaintShape::Rect(rect, CornerRadius::ZERO);
+        let rect = |rect: Rect| PaintShape::Rect(rect, CornerRadius::same(4));
         let dragging = matches!(cx.gesture(), Some(GesturePhase::Begin | GesturePhase::Update));
 
         if let Some(space) = space.filter(|_| dragging) {

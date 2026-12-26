@@ -423,7 +423,7 @@ pub(crate) fn paint_marks(draw: &Draw<'_>, look: &TrackLook, marks: &Marks, scal
         for position in positions {
             let x = if along.flow.is_rtl() { edge } else { edge - look.mark_length };
             let line = Rect::from_min_size(Pos2::new(x, along.at(position) - look.mark_width / 2.0), Vec2::new(look.mark_length, look.mark_width));
-            draw.fill(&PaintShape::Rect(line, CornerRadius::ZERO), ink.marks);
+            draw.fill(&PaintShape::Rect(line, CornerRadius::same(1)), ink.marks);
         }
         for (value, text, size, _) in &marks.shaped {
             if !(scale.min..=scale.max).contains(value) {
@@ -447,7 +447,7 @@ pub(crate) fn paint_marks(draw: &Draw<'_>, look: &TrackLook, marks: &Marks, scal
         .chain(marks.values.iter().filter(|value| (scale.min..=scale.max).contains(value)).map(|value| scale.position(*value)));
     for position in positions {
         let line = Rect::from_min_size(Pos2::new(along.at(position) - look.mark_width / 2.0, top), Vec2::new(look.mark_width, look.mark_length));
-        draw.fill(&PaintShape::Rect(line, CornerRadius::ZERO), ink.marks);
+        draw.fill(&PaintShape::Rect(line, CornerRadius::same(1)), ink.marks);
     }
     let label_top = top + look.mark_length + marks.space.label_gap;
     for (left, text, size) in label_lefts(marks, scale, along, whole) {

@@ -28,10 +28,10 @@ const SPINNER: PartKey = PartKey::new("spinner");
 /// The part a button with a picture shows it in, in the leading icon's place.
 const PICTURE: PartKey = PartKey::new("picture");
 
-/// A side menu row's band under the pointer: its ink at about a tenth over the brand surface.
-const SIDE_MENU_HOVER_ALPHA: u8 = 26;
-/// The band of the page shown and of a press: its ink at about a sixth, a step above the hover's.
-const SIDE_MENU_SHOWN_ALPHA: u8 = 46;
+/// A side menu row's band under the pointer: its ink at a soft wash over the sidebar surface.
+const SIDE_MENU_HOVER_ALPHA: u8 = 16;
+/// The band of the page shown and of a press: its ink at ~10%, matching RustyFiles' subtle active wash.
+const SIDE_MENU_SHOWN_ALPHA: u8 = 26;
 /// A disabled page's name and icon: the ink at a little under half.
 const SIDE_MENU_DISABLED_ALPHA: u8 = 110;
 
@@ -55,6 +55,8 @@ pub struct ButtonStyle {
     face: FaceLook,
     /// The state overlay a tinted face carries over its fill.
     overlay: Stateful<StyleColor>,
+    /// The 3 px leading vertical accent indicator pill drawn on selected `SideMenu` rows.
+    side_menu_pill: Option<StyleColor>,
 }
 
 impl ButtonStyle {
@@ -69,6 +71,7 @@ impl ButtonStyle {
             icon,
             face: FaceLook::of(cx),
             overlay: cx.state_layer(),
+            side_menu_pill: None,
         }
     }
 
@@ -408,11 +411,13 @@ impl Component for Button<'_> {
             (style.metrics.padding.top, style.metrics.padding.bottom) = (0.0, 0.0);
             style.icon.side = style.icon.side.min(line);
         }
-        // A side menu's row: the large body text, padded as a list row of places, not as a control.
+        // A side menu's row: the large body text, padded as a list row of places, rounded with the control radius,
+        // and carrying a 3 px vertical accent pill when selected (RustyFiles sidebar grammar).
         if cx.env::<super::ControlPlace>() == super::ControlPlace::SideMenu && key.arrangement == Arrangement::Inline {
             let pad = &cx.tokens.space.pad;
             style.text.role = TypeRole::BodyLarge;
             style.metrics.padding = Insets::new(pad.roomy, pad.roomy, pad.segment, pad.segment);
+            style.metrics.min_size.y = style.metrics.min_size.y.max(34.0);
             let (text, fill) = side_menu_ink(cx);
             style.text.color = text.clone();
             // A place's icon is the large icon, not a control's standard one, set off from its name by a section gap: a
@@ -422,6 +427,8 @@ impl Component for Button<'_> {
             style.face.gap = style.face.gap.max(cx.tokens.space.gap.section);
             style.metrics.gap = style.face.gap;
             style.surface.fill = fill;
+            style.surface.radius = crate::style::UiTokens::corner(cx.tokens.shape.radius.control.max(6.0));
+            style.side_menu_pill = Some(cx.color(cx.tokens.color.accent.solid));
         }
         // A dropdown's closed box in place of the neutral push face, read as a select reads: the field's well and the
         // panel ink, the disabled ink off. A button that asks for another variant keeps it, as under `PushButtonLook`.
@@ -553,6 +560,15 @@ impl Component for Button<'_> {
             let shape = PaintShape::Rect(cx.rect, cx.style.surface.radius);
             ui.draw().data_fill(&shape, DataColor::new(Color32::from(craft_theme::Srgba::from(tint))));
             ui.draw().fill(&shape, cx.resolve(&cx.style.overlay));
+        }
+        // RustyFiles selection indicator: 3 px rounded vertical accent pill on the leading edge of a selected SideMenu row.
+        if let Some(pill_color) = cx.style.side_menu_pill
+            && (cx.resolved.selected == Some(true) || cx.state().flags.contains(crate::style::Flags::SELECTED))
+        {
+            let inset_y = (cx.rect.height() * 0.22).clamp(4.0, 8.0);
+            let room = cx.rect.shrink2(Vec2::new(0.0, inset_y));
+            let pill = craft_behavior::Flow::new(room, cx.env.direction().is_rtl()).span(0.0, 3.0);
+            ui.draw().fill(&PaintShape::Rect(pill, egui::CornerRadius::same(2)), pill_color);
         }
         let chord = self.chord_text(cx.command.as_deref(), || (cx.env.shell().os, cx.words::<DisplayWords>()));
         face::paint(

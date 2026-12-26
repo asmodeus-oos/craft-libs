@@ -520,7 +520,7 @@ impl<'a> TitleRow<'a> {
         let lit = action == HeaderAction::Close && cx.resolved.enabled && (part.hovered || part.pressed());
         if lit {
             let rtl = cx.flow.is_rtl();
-            let mut radius = egui::CornerRadius::ZERO;
+            let mut radius = egui::CornerRadius::same(6);
             // Only the square at the end edge meets the surface's corner.
             let at_end = if rtl { part.rect.min.x <= cx.rect.min.x + look.edge } else { part.rect.max.x >= cx.rect.max.x - look.edge };
             if at_end {
@@ -744,7 +744,7 @@ impl Component for TitleRow<'_> {
         if let (Lead::Disclosure(_), Some(hover)) = (&self.lead, cx.style.hover)
             && (cx.part(TITLE).hovered || cx.part(LEAD).hovered)
         {
-            ui.draw().fill(&PaintShape::Rect(cx.rect, egui::CornerRadius::ZERO), hover);
+            ui.draw().fill(&PaintShape::Rect(cx.rect, egui::CornerRadius::same(6)), hover);
         }
         match &self.lead {
             Lead::None => {}

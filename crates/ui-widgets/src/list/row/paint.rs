@@ -91,7 +91,7 @@ impl ListRow<'_> {
             let toggle = &self.toggles[*at];
             let part = TOGGLE.at(*at as u64);
             if let Some(fill) = toggle.fill {
-                ui.draw().data_fill(&PaintShape::Rect(*cell, CornerRadius::ZERO), fill);
+                ui.draw().data_fill(&PaintShape::Rect(*cell, CornerRadius::same(2)), fill);
             }
             match &toggle.face {
                 ToggleFace::Check => {
@@ -103,7 +103,7 @@ impl ListRow<'_> {
                 }
                 ToggleFace::Icons { on, off } => {
                     if toggle.off_box && toggle.state == ToggleState::Off {
-                        let r = PaintShape::Rect(Rect::from_center_size(cell.center(), Vec2::splat(icon)), CornerRadius::ZERO);
+                        let r = PaintShape::Rect(Rect::from_center_size(cell.center(), Vec2::splat(icon)), CornerRadius::same(2));
                         let draw = ui.draw();
                         draw.fill(&r, cx.style.toggle_box_fill);
                         let ink = if self.toggle_closed(toggle) { glyph_ink(cx, part, false) } else { cx.style.toggle_box };
@@ -141,8 +141,8 @@ impl ListRow<'_> {
             if let Some(Some(paint)) = paints.next() {
                 let _ = ui.child(("thumb", at), thumb.shrink(frame), RowThumb::new(paint));
             }
-            // The frame is the slot's square edge, and the picture fills the slot inside it.
-            ui.draw().stroke(&PaintShape::Rect(*thumb, CornerRadius::ZERO), StrokeWidth::Thin, style.thumb_frame);
+            // The frame is rounded with a small radius, and the picture sits inside it.
+            ui.draw().stroke(&PaintShape::Rect(*thumb, CornerRadius::same(4)), StrokeWidth::Thin, style.thumb_frame);
         }
         // Adjacent targets are one target together (a frame and its content): one set of brackets frames them all.
         let mut at = 0;
@@ -162,7 +162,7 @@ impl ListRow<'_> {
                 // The line lies inside its rect: a gap of the outset less the line between it and the thumbnails'
                 // frame, at least a line wide also where the theme's tight gap is 0.
                 let ring = framed.expand(outset.max(2.0 * frame));
-                draw.stroke(&PaintShape::Rect(ring, CornerRadius::ZERO), StrokeWidth::Thin, ink);
+                draw.stroke(&PaintShape::Rect(ring, CornerRadius::same(4)), StrokeWidth::Thin, ink);
                 continue;
             }
             let r = framed.expand(outset);
@@ -199,7 +199,7 @@ impl ListRow<'_> {
                     let room = placed.band.shrink2(Vec2::new(0.0, sizes.bar_inset.y));
                     (Flow::new(room, rtl).span(sizes.bar_inset.x, draw.width(width)), sizes.bar_corner)
                 }
-                _ => (Flow::new(placed.band, rtl).span(0.0, draw.width(width)), CornerRadius::ZERO),
+                _ => (Flow::new(placed.band, rtl).span(0.0, draw.width(width)), CornerRadius::same(2)),
             };
             draw.data_fill(&PaintShape::Rect(bar, corner), color);
         }

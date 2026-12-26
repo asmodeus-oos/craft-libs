@@ -474,8 +474,8 @@ fn paint_page(cx: &ContentPainterCx<'_>, picture: Rect, width: f64, height: f64)
     let scale = (room.width().min(room.height()) / width.max(height)).max(0.0);
     let page = Rect::from_center_size(room.center(), Vec2::new(width * scale, height * scale));
     cx.with_draw(|draw| {
-        draw.surface_styled(page, &SurfaceStyle { fill: Color32::TRANSPARENT, radius: CornerRadius::ZERO, edge: SurfaceEdge::None, shadow });
-        draw.data_fill(&PaintShape::Rect(page, CornerRadius::ZERO), PAPER);
+        draw.surface_styled(page, &SurfaceStyle { fill: Color32::TRANSPARENT, radius: CornerRadius::same(8), edge: SurfaceEdge::None, shadow });
+        draw.data_fill(&PaintShape::Rect(page, CornerRadius::same(8)), PAPER);
     });
 }
 
@@ -1174,7 +1174,7 @@ impl Component for Tile<'_> {
         } else {
             Stateful::new(0.0).on(States::new(thin, thin, thin, thin)).when(Flags::CURRENT, thin)
         };
-        let radius = if key.ruled_row { CornerRadius::ZERO } else { UiTokens::corner(tokens.shape.radius.control) };
+        let radius = UiTokens::corner(tokens.shape.radius.control);
         let mut surface = SurfaceLook::new(fill).radius(radius);
         if whole {
             // A band tile, a page card or a whole-card mark: the selected tile is outlined as a whole.
@@ -1477,7 +1477,7 @@ impl Component for Tile<'_> {
             self.paint_summary_card(ui, cx, &placed, action.as_str());
             return;
         }
-        let flat = CornerRadius::ZERO;
+        let flat = CornerRadius::same(4);
         {
             let draw = ui.draw();
             for sheet in &placed.sheets {
@@ -1757,7 +1757,7 @@ impl Tile<'_> {
             let (low, high) = (from.clamp(0.0, 1.0).min(to.clamp(0.0, 1.0)), from.clamp(0.0, 1.0).max(to.clamp(0.0, 1.0)));
             let span = flow.span(low * picture.width(), (high - low) * picture.width());
             let bar = Rect::from_x_y_ranges(span.x_range(), (picture.bottom() - cx.style.sizes.range_bar)..=picture.bottom());
-            draw.fill(&PaintShape::Rect(bar, CornerRadius::ZERO), cx.style.range);
+            draw.fill(&PaintShape::Rect(bar, CornerRadius::same(2)), cx.style.range);
         }
         if let Some(fraction) = self.scrub {
             let x = flow.span(fraction.clamp(0.0, 1.0) * picture.width(), 0.0).min.x;
@@ -1770,7 +1770,7 @@ impl Tile<'_> {
         let (Some(band), TileStatus::Offline(text)) = (placed.band, &self.status) else { return };
         let (style, words) = (cx.style, cx.words::<TileWords>());
         let draw = ui.draw();
-        draw.fill(&PaintShape::Rect(band, CornerRadius::ZERO), style.band);
+        draw.fill(&PaintShape::Rect(band, CornerRadius::same(4)), style.band);
         let (glyph, rest) = Flow::new(band, cx.flow.is_rtl()).take_start(style.sizes.inset + style.band_icon.side);
         let icon = Rect::from_center_size(glyph.center(), Vec2::splat(style.band_icon.side));
         draw.icon(icon, &IconSpec::svg(IconId::new("unlink")).color(cx.resolve(&style.band_icon.color)));
@@ -1783,7 +1783,7 @@ impl Tile<'_> {
     fn paint_bar(&self, ui: &mut PaintUi<'_>, cx: &Cx<'_, Self>, placed: &Placed) {
         let Some(bar) = placed.bar else { return };
         let style = cx.style;
-        ui.draw().fill(&PaintShape::Rect(bar, CornerRadius::ZERO), style.plate);
+        ui.draw().fill(&PaintShape::Rect(bar, CornerRadius::same(4)), style.plate);
         if let (Some(rating), Some(_)) = (self.rating, placed.stars) {
             let words = cx.words::<TileWords>();
             let face = Rating::new(Bind::given(rating), STARS).compact(true).label(words.rating.fill(&[("name", cx.resolved.label)]));

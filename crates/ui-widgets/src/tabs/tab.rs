@@ -559,13 +559,13 @@ impl Component for Tab<'_> {
         });
         let fill = if pill.is_some() { Stateful::new(c(clear)) } else { fill };
         let surface = if ribbon || filled {
-            SurfaceLook::new(fill).radius(UiTokens::corner(tokens.shape.radius.sm))
+            SurfaceLook::new(fill).radius(UiTokens::corner(tokens.shape.radius.control))
         } else if shrinking {
             // Rounded at the top only: the tab stands on the bar under it.
             let round = UiTokens::corner(tokens.shape.radius.control);
             SurfaceLook::new(fill).radius(egui::CornerRadius { sw: 0, se: 0, ..round })
         } else {
-            SurfaceLook::new(fill)
+            SurfaceLook::new(fill).radius(UiTokens::corner(tokens.shape.radius.control))
         };
         let disabled = c(colors.text.disabled);
         let ink = |off: Rgba, on: Rgba| {
@@ -766,7 +766,7 @@ impl Component for Tab<'_> {
         }
         if let (Some(color), true) = (style.indicator, selected) {
             let bar = Rect::from_min_size(rect.min, Vec2::new(rect.width(), sizes.indicator.min(rect.height())));
-            draw.fill(&PaintShape::Rect(bar, egui::CornerRadius::ZERO), color);
+            draw.fill(&PaintShape::Rect(bar, egui::CornerRadius::same(2)), color);
         }
         if sizes.underlined && selected {
             let y = placed.label.bottom() + sizes.underline_gap;

@@ -252,9 +252,15 @@ impl<'a> CommentBalloons<'a> {
             (response, events, pressed, cards)
         });
         let (response, card_events, pressed, cards) = shown.inner;
+        let was_editing = state.editing.is_some();
         let mut edits = Vec::new();
         for event in card_events {
             apply(event, state, &mut edits);
+        }
+        // Re-run the pass when an inline card edit closes (e.g. Escape) so neither the editor nor
+        // discarded draft text lingers in this frame's paint or accessibility tree.
+        if was_editing && state.editing.is_none() {
+            ui.ctx().request_discard("comment balloon edit closed");
         }
         for thread in pressed {
             if state.selected.lead != Some(thread.id) {

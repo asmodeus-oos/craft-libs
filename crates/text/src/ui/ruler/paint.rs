@@ -24,7 +24,7 @@ impl TextRuler<'_> {
         let (g, shapes) = (layout.g, layout.shapes);
         let values = cx.value().cloned().unwrap_or_default();
         let held = cx.recall::<Held>();
-        let rect = |rect: Rect| PaintShape::Rect(rect, CornerRadius::ZERO);
+        let rect = |rect: Rect| PaintShape::Rect(rect, CornerRadius::same(4));
         let path = |a: Pos2, b: Pos2| PaintShape::Path(vec![a, b]);
         let visible = g.visible();
         let bar = ui.content_painter(cx).ruler_bar(g.strip, TickEdge::Bottom, style.face);

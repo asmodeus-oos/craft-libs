@@ -997,7 +997,7 @@ impl Component for CommentRow<'_> {
         let rtl = cx.env.direction().is_rtl();
         // A balloon card sits over the page, so it carries its own surface and border.
         if self.actions == CardActions::Buttons {
-            let shape = PaintShape::Rect(rect, CornerRadius::ZERO);
+            let shape = PaintShape::Rect(rect, st.corners);
             ui.draw().fill(&shape, st.card);
             ui.draw().stroke(&shape, StrokeWidth::Thin, st.border);
         }
@@ -1012,13 +1012,13 @@ impl Component for CommentRow<'_> {
                 ui.draw().stroke(&surface, StrokeWidth::Medium, st.bar);
             }
         } else if self.selected {
-            ui.draw().fill(&PaintShape::Rect(rect, CornerRadius::ZERO), st.highlight);
+            ui.draw().fill(&PaintShape::Rect(rect, st.corners), st.highlight);
             let bar = if rtl {
                 Rect::from_min_max(Pos2::new(rect.max.x - st.bar_width, rect.min.y), rect.max)
             } else {
                 Rect::from_min_max(rect.min, Pos2::new(rect.min.x + st.bar_width, rect.max.y))
             };
-            ui.draw().fill(&PaintShape::Rect(bar, CornerRadius::ZERO), st.bar);
+            ui.draw().fill(&PaintShape::Rect(bar, CornerRadius::same(2)), st.bar);
         }
         let mut events = std::mem::take(&mut self.events);
         let age = |then: i64| self.when(&cx.env, then);

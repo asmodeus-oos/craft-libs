@@ -689,10 +689,13 @@ impl Component for Region {
             draw.fill(&shape, fill);
             return;
         }
-        draw.fill(&craft_ui::primitives::PaintShape::Rect(cx.rect, egui::CornerRadius::ZERO), fill);
-        for side in [craft_ui::primitives::RectSide::Top, craft_ui::primitives::RectSide::Bottom] {
-            draw.edge_rule(craft_ui::style::RuleKind::Divider, cx.rect, side);
-        }
+        // Floating rounded island for the ribbon body (matches RustyFiles card aesthetic, zero sharp corners).
+        let inset =
+            if cx.style.inset.start > 0.0 || cx.style.inset.end > 0.0 { cx.style.inset } else { craft_behavior::Insets::new(8.0, 8.0, 2.0, 4.0) };
+        let card = craft_behavior::Flow::new(cx.rect, cx.env.direction().is_rtl()).inset(inset);
+        let shape = craft_ui::primitives::PaintShape::Rect(card, craft_ui::style::UiTokens::corner(cx.style.radius.max(8.0)));
+        draw.fill(&shape, fill);
+        draw.stroke(&shape, craft_ui::primitives::StrokeWidth::Thin, draw.role(|c| c.line.border));
     }
 
     /// The region only lays out the groups: it is no node of its own.

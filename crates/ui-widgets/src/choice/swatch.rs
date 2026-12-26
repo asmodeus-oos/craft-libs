@@ -83,8 +83,8 @@ impl SwatchMetrics {
     pub fn of(cx: &StyleCx<'_>) -> SwatchMetrics {
         let tokens = cx.tokens;
         let radius = match cx.env::<SwatchCorners>() {
-            SwatchCorners::Themed => UiTokens::corner(tokens.shape.radius.sm),
-            SwatchCorners::Square => CornerRadius::ZERO,
+            SwatchCorners::Themed => UiTokens::corner(tokens.shape.radius.sm.max(3.0)),
+            SwatchCorners::Square => CornerRadius::same(2),
         };
         let side = cx.control().height;
         let width = match cx.env::<SwatchWidth>() {
@@ -653,7 +653,7 @@ impl<T: Value + 'static> Component for Swatch<T> {
             } else {
                 metrics.width
             },
-            radius: if key.cell && !key.well { CornerRadius::ZERO } else { metrics.radius },
+            radius: if key.cell && !key.well { CornerRadius::same(3) } else { metrics.radius },
             edge: Stateful::new(rest),
             ring: Stateful::new(clear).on(States::new(accent, accent, accent, accent)).when(Flags::LEAD, cx.color(colors.line.focus)),
             mark: cx.color(colors.text.normal),
@@ -871,7 +871,7 @@ impl Face<'_> {
         if marks.locked {
             let x = if rtl { well.max.x - side } else { well.min.x };
             let square = Rect::from_min_size(pos2(x, well.min.y), Vec2::splat(side));
-            draw.fill(&PaintShape::Rect(square, CornerRadius::ZERO), style.mark);
+            draw.fill(&PaintShape::Rect(square, CornerRadius::same(2)), style.mark);
         }
         if marks.web_safe {
             let (c, h) = (well.center(), side / 2.0);

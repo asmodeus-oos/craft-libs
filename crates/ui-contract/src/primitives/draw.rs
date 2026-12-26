@@ -551,8 +551,8 @@ impl<'a> Draw<'a> {
                 // The mixed or theme-decided colour keeps its dash.
                 let fill =
                     if let super::IconSource::Swatch(color) = icon.source { color.map_or(WellFill::Mixed, WellFill::Color) } else { WellFill::None };
-                self.swatch_well(square, CornerRadius::ZERO, fill);
-                self.paint(&PaintShape::Rect(square, CornerRadius::ZERO), None, Some(Stroke::new(self.width(StrokeWidth::Thin), color)));
+                self.swatch_well(square, CornerRadius::same(4), fill);
+                self.paint(&PaintShape::Rect(square, CornerRadius::same(4)), None, Some(Stroke::new(self.width(StrokeWidth::Thin), color)));
                 return;
             }
             super::IconSource::Initial(letter) => {
@@ -585,7 +585,7 @@ impl<'a> Draw<'a> {
                 // The bar lies inside the square at its bottom, so it never leaves the icon's box.
                 let thickness = weight.unwrap_or_else(|| self.width(StrokeWidth::Thick)).clamp(0.0, side);
                 let strip = Rect::from_min_max(Pos2::new(square.min.x, square.max.y - thickness), square.max);
-                self.data_fill(&PaintShape::Rect(strip, CornerRadius::ZERO), bar);
+                self.data_fill(&PaintShape::Rect(strip, CornerRadius::same(2)), bar);
             }
             None => {}
         }

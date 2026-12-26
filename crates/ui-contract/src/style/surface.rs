@@ -122,8 +122,8 @@ pub(crate) fn surface_style(tokens: &UiTokens, kind: SurfaceKind) -> SurfaceStyl
         K::Brand => c.accent.strong,
     };
     let radius = match kind {
-        K::Background | K::Canvas | K::Chrome | K::Scrim | K::Brand | K::ToolPalette => 0.0,
-        K::Panel | K::Frame => r.panel,
+        K::Background | K::Canvas | K::Chrome | K::Scrim | K::Brand => 0.0,
+        K::Panel | K::Frame | K::ToolPalette => r.panel,
         K::Raised | K::Pressed | K::Sunken | K::Well | K::Knob => r.control,
         K::Popup | K::Dialog => r.surface,
         K::Floating => r.window,

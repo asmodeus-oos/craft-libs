@@ -257,10 +257,16 @@ impl VariantLook {
             Emphasis::Soft => VariantLook::new(States::new(soft_fill, soft_fill, soft_fill, c.state.disabled_fill), text(fg))
                 .edge(States::new(edge, edge, edge, c.line.divider))
                 .radius(button),
-            // A neutral outline darkens to the strongest ink under the pointer and the press; a toned one keeps its edge.
+            // A neutral outline wears a soft neutral fill at rest (RustyFiles secondary button) and darkens under hover/press;
+            // a toned one keeps its clear fill and tone edge.
             Emphasis::Outline => {
                 let lit = if tone == Tone::Neutral { c.text.normal } else { edge };
-                VariantLook::new(state_fill, text(fg)).muted(muted).edge(States::new(edge, lit, lit, c.line.divider)).radius(button)
+                let fill = if tone == Tone::Neutral {
+                    States::new(c.state.hover, c.state.pressed, c.state.selected, c.state.disabled_fill)
+                } else {
+                    state_fill
+                };
+                VariantLook::new(fill, text(fg)).muted(muted).edge(States::new(edge, lit, lit, c.line.divider)).radius(button)
             }
             Emphasis::Ghost => VariantLook::new(state_fill, text(fg)).muted(muted).radius(button).edge(flat(clear)),
             // A neutral tile takes the control edge under the pointer and the accent's under the press; a toned one keeps

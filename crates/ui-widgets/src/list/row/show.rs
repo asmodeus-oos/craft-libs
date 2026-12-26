@@ -25,7 +25,7 @@ use craft_behavior::{ColumnKey, Metrics, NavShape, PartKey, PartRef, PointerButt
 use craft_keymap::Mods;
 use craft_theme::variant::{Emphasis, Tone};
 use craft_theme::{Rgba, Stateful, States, TypeRole, Variant, over};
-use egui::{CornerRadius, Pos2, Rect, Vec2};
+use egui::{Pos2, Rect, Vec2};
 
 pub(super) const TOGGLE: PartKey = PartKey::new("toggle");
 pub(super) const TEXT_CELL: PartKey = PartKey::new("text-cell");
@@ -73,8 +73,8 @@ impl Component for ListRow<'_> {
         // A card is lifted off the list as a striped row is, with the stripe's tint at rest.
         let card = key.progress_layout == ProgressLayout::Card;
         let fill = fill_of(cx, FillKey { striped: key.striped || card, layer: key.layer, form });
-        // An option sits inset in its popup with rounded corners, and a card is rounded; every other row is square.
-        let radius = if key.option || card { UiTokens::corner(tokens.shape.radius.control) } else { CornerRadius::ZERO };
+        // Every list and tree row uses the control corner radius (no sharp-cornered rows).
+        let radius = UiTokens::corner(tokens.shape.radius.control);
         // A card paints its own fill under the gap it keeps above itself (`paint_card`); its row has no surface.
         let (fill, card_fill) = if card { (Stateful::new(c(clear)), Some(fill)) } else { (fill, None) };
         let mut surface = SurfaceLook::new(fill).radius(radius);

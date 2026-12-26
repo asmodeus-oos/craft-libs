@@ -825,7 +825,7 @@ impl Component for CanvasScrollbars<'_> {
         let bars = self.layout(&view, cx.rect, style, self.held.as_ref());
         let draw = ui.draw();
         let rtl = cx.flow.is_rtl();
-        let fill = |rect, color| draw.fill(&PaintShape::Rect(rect, CornerRadius::ZERO), color);
+        let fill = |rect, color| draw.fill(&PaintShape::Rect(rect, CornerRadius::same(4)), color);
         for (key, axis, bar) in bars.each() {
             let state = cx.scroll_bar_state(key);
             if let Some(look) = &style.document {

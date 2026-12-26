@@ -1431,7 +1431,7 @@ impl<const N: usize> Component for ThumbRow<'_, N> {
         for span in self.spans {
             for (left, right) in layout.span_xs(&shown, span) {
                 let rect = Rect::from_x_y_ranges(left..=right, top..=top + span_height);
-                let shape = PaintShape::Rect(rect, CornerRadius::ZERO);
+                let shape = PaintShape::Rect(rect, CornerRadius::same(2));
                 match span.ink {
                     SpanInk::Faint => draw.fill(&shape, style.span_faint),
                     SpanInk::Muted => draw.fill(&shape, style.span_muted),

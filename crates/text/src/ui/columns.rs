@@ -857,8 +857,8 @@ fn paint_columns(ui: &mut PaintUi<'_>, inks: [StyleColor; 4], pitch: f32, pane: 
     let draw = ui.draw();
     draw.surface(pane, SurfaceKind::Sunken, craft_ui::style::Corners::None);
     let [page_ink, edge, text, separator] = inks;
-    draw.fill(&PaintShape::Rect(page, egui::CornerRadius::ZERO), page_ink);
-    draw.stroke(&PaintShape::Rect(page, egui::CornerRadius::ZERO), StrokeWidth::Thin, edge);
+    draw.fill(&PaintShape::Rect(page, egui::CornerRadius::same(4)), page_ink);
+    draw.stroke(&PaintShape::Rect(page, egui::CornerRadius::same(4)), StrokeWidth::Thin, edge);
     let plan = preview_plan(rows, text_width, line_between, page);
     let line = |a: Pos2, b: Pos2, color: StyleColor| draw.stroke(&PaintShape::Path(vec![a, b]), StrokeWidth::Thin, color);
     for &(left, right) in &plan.columns {
@@ -937,7 +937,7 @@ impl Component for ColumnsPresetTile {
         paint_columns(ui, [cx.style.page, cx.style.edge, cx.style.line, cx.style.separator], cx.style.pitch, cx.rect, &self.rows, 1.0, false);
         if cx.resolved.selected == Some(true) {
             // A heavy edge inside the pane: the shape, not only the colour, marks the current preset.
-            ui.draw().stroke(&PaintShape::Rect(cx.rect.shrink(1.0), egui::CornerRadius::ZERO), StrokeWidth::Heavy, cx.style.ring);
+            ui.draw().stroke(&PaintShape::Rect(cx.rect.shrink(1.0), egui::CornerRadius::same(4)), StrokeWidth::Heavy, cx.style.ring);
         }
     }
 

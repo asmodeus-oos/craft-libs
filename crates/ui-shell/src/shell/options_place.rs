@@ -237,7 +237,7 @@ impl Component for BarGrip {
     fn paint(&mut self, ui: &mut PaintUi<'_>, cx: &Cx<'_, Self>) {
         if cx.env.get::<FloatingBarGrip>().0.is_some() {
             let draw = ui.draw();
-            draw.fill(&PaintShape::Rect(cx.rect, CornerRadius::ZERO), draw.role(|colors| colors.surface.sunken));
+            draw.fill(&PaintShape::Rect(cx.rect, CornerRadius::same(4)), draw.role(|colors| colors.surface.sunken));
             return;
         }
         let mut spec = IconSpec::svg(IconId::new("grip"));

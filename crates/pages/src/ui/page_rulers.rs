@@ -322,7 +322,7 @@ impl Component for VerticalRuler<'_> {
         let numbers = cx.env.units();
         let text = ruler_text(self.unit, &numbers);
         let per_doc = text.units.per_doc;
-        let shape = |rect: Rect| PaintShape::Rect(rect, CornerRadius::ZERO);
+        let shape = |rect: Rect| PaintShape::Rect(rect, CornerRadius::same(4));
         let face = style.face;
         let bar = ui.content_painter(cx).ruler_bar(rect, TickEdge::Right, face);
         let page = Rect::from_x_y_ranges(rect.x_range(), self.y(0.0)..=self.y(self.page_height())).intersect(rect);

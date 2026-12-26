@@ -406,7 +406,7 @@ impl Component for PageViewRulers<'_> {
     fn paint(&mut self, ui: &mut PaintUi<'_>, cx: &Cx<'_, Self>) {
         let style = cx.style;
         let (top, left, corner) = Self::strips(cx.rect, style.thickness);
-        let shape = |rect: Rect| PaintShape::Rect(rect, CornerRadius::ZERO);
+        let shape = |rect: Rect| PaintShape::Rect(rect, CornerRadius::same(4));
         let numbers = cx.env.units();
         let text = ruler_text(self.unit, &numbers);
         let per_doc = text.units.per_doc;

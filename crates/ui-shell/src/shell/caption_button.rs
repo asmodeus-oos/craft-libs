@@ -377,7 +377,9 @@ impl Component for CaptionButton {
         if style.round {
             draw.fill(&PaintShape::Circle(center, style.side / 2.0), fill);
         } else {
-            draw.fill(&PaintShape::Rect(cx.rect, CornerRadius::ZERO), fill);
+            // Rounded caption button hover/press highlight (no sharp corners).
+            let pill = cx.rect.shrink(2.0);
+            draw.fill(&PaintShape::Rect(pill, CornerRadius::same(6)), fill);
         }
         let mark = Mark { face: self.face, caption: self.caption, maximized: self.maximized, icon: self.icon(), icons: self.icons.clone() };
         let glyph = Rect::from_center_size(center, Vec2::splat(style.glyph.side));

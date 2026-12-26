@@ -557,11 +557,11 @@ fn paint_picture(cx: &ContentPainterCx<'_>, cell: Rect, texture: &CachedTexture,
         ThumbFit::Cover => (cell, cover_uv(cell, size)),
     };
     if let Some(paper) = paint.paper {
-        cx.painter.rect_filled(target, 0.0, paper.0);
+        cx.painter.rect_filled(target, 8.0, paper.0);
     } else if paint.checker {
-        cx.checker_with(&paint.grid, target, egui::CornerRadius::ZERO);
+        cx.checker_with(&paint.grid, target, egui::CornerRadius::same(8));
     }
-    textures::paint(&cx.painter, texture.id, target, within(texture.uv(), fit), paint.tint.0, egui::CornerRadius::ZERO);
+    textures::paint(&cx.painter, texture.id, target, within(texture.uv(), fit), paint.tint.0, egui::CornerRadius::same(8));
 }
 
 /// The part `fit` (fractions of `outer`, 0 to 1) of the uv rect `outer`.
