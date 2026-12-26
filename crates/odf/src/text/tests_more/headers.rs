@@ -119,9 +119,9 @@ fn cm(v: f32) -> f32 {
 #[test]
 fn a_header_starts_at_the_page_margin_and_the_text_after_it() {
     // ODF puts the header at the page margin and the text below the header's band; Word measures
-    // both from the page edge. Whether the band's height takes in its spacing the standard
-    // doesn't say: WordCraft adds it (a 2 cm header with 1 cm spacing puts the text 3 cm below
-    // the margin).
+    // both from the page edge. Both LibreOffice and `package.rs` treat `fo:min-height` as already
+    // including the spacing (`fo:margin-bottom`/`fo:margin-top`), so the band reserves
+    // `max(min-height, spacing)` rather than adding the spacing on top.
     let content = format!(
         r#"<office:document-content {}><office:body><office:text><text:p>x</text:p></office:text></office:body></office:document-content>"#,
         crate::text::tests::NS_T
@@ -132,13 +132,42 @@ fn a_header_starts_at_the_page_margin_and_the_text_after_it() {
     );
     let near = |a: f32, b: f32| (a - b).abs() < 0.05;
     let s = import(&with).unwrap().last_section;
-    assert!(near(s.header, cm(2.0)) && near(s.margin_top, cm(2.75)), "{} {}", s.header, s.margin_top);
-    assert!(near(s.footer, cm(1.5)) && near(s.margin_bottom, cm(3.0)), "{} {}", s.footer, s.margin_bottom);
+    assert!(near(s.header, cm(2.0)) && near(s.margin_top, cm(2.5)), "{} {}", s.header, s.margin_top);
+    assert!(near(s.footer, cm(1.5)) && near(s.margin_bottom, cm(2.5)), "{} {}", s.footer, s.margin_bottom);
     // No header (or a hidden one): the page margins are the text's.
     let without =
         crate::text::tests::package(&content, Some(&styles_with_header(r#"<style:header style:display="false"><text:p>H</text:p></style:header>"#)));
     let s = import(&without).unwrap().last_section;
     assert!(near(s.margin_top, cm(2.0)) && near(s.margin_bottom, cm(1.5)), "{} {}", s.margin_top, s.margin_bottom);
+}
+
+#[test]
+fn header_and_footer_min_height_includes_spacing_and_round_trips_after_margin_change() {
+    let content = format!(
+        r#"<office:document-content {}><office:body><office:text><text:p>x</text:p></office:text></office:body></office:document-content>"#,
+        crate::text::tests::NS_T
+    );
+    let near = |a: f32, b: f32| (a - b).abs() < 0.05;
+
+    // LibreOffice footer layout from wordcraft#12026: min-height already contains margin-top spacing.
+    let lo_styles = format!(
+        r#"<office:document-styles {}><office:automatic-styles><style:page-layout style:name="pm1"><style:page-layout-properties fo:page-width="21cm" fo:page-height="29.7cm" fo:margin-top="5.001cm" fo:margin-bottom="1.249cm" fo:margin-left="2cm" fo:margin-right="2cm"/><style:footer-style><style:header-footer-properties fo:min-height="2.002cm" fo:margin-top="1.901cm" style:dynamic-spacing="true"/></style:footer-style></style:page-layout></office:automatic-styles><office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pm1"><style:footer><text:p>F</text:p></style:footer></style:master-page></office:master-styles></office:document-styles>"#,
+        crate::text::tests::NS_T
+    );
+    let s = import(&crate::text::tests::package(&content, Some(&lo_styles))).unwrap().last_section;
+    assert!(near(s.footer, cm(1.249)), "footer offset: {}", s.footer);
+    assert!(near(s.margin_bottom, cm(3.251)), "body bottom margin: {}", s.margin_bottom);
+    assert_eq!(s.footer_gap, 0.0);
+
+    // Changing margin_left forces page layout re-serialization via package.rs; re-importing must not double-count spacing.
+    let hf = "<style:header><text:p>H</text:p></style:header><style:footer><text:p>F</text:p></style:footer>";
+    let mut d = import(&crate::text::tests::package(&content, Some(&styles_with_header(hf)))).unwrap();
+    let expected_top = d.last_section.margin_top;
+    let expected_bottom = d.last_section.margin_bottom;
+    d.last_section.margin_left = cm(2.5);
+    let back = import(&export(&d).unwrap()).unwrap().last_section;
+    assert!(near(back.margin_top, expected_top), "margin_top drifted: {} vs {}", back.margin_top, expected_top);
+    assert!(near(back.margin_bottom, expected_bottom), "margin_bottom drifted: {} vs {}", back.margin_bottom, expected_bottom);
 }
 
 #[test]

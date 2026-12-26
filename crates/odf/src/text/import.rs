@@ -1267,11 +1267,13 @@ struct Band {
 
 impl Band {
     /// Where the text starts below the band's start (the page margin), and the gap kept below
-    /// content taller than the band. What the standard leaves open: the spacing comes after the
-    /// height, an unstated height is none (as tall as its text), and unstated dynamic spacing is
-    /// off (on, with no height stated, it would always drop the spacing the file states).
+    /// content taller than the band. Both LibreOffice and this crate's writer (`package.rs`) treat
+    /// a stated `fo:min-height` as already including the spacing (`fo:margin-bottom` /
+    /// `fo:margin-top`), so the band reserves at least the stated height or spacing without adding
+    /// them together. Unstated dynamic spacing stays off (on, with no height stated, it would
+    /// always drop the spacing the file states).
     fn room(&self) -> (f32, f32) {
-        let room = self.height.unwrap_or(0.0) + self.spacing;
+        let room = self.height.map_or(self.spacing, |h| h.max(self.spacing));
         let gap = if self.dynamic.unwrap_or(false) { 0.0 } else { self.spacing };
         (room, gap)
     }
