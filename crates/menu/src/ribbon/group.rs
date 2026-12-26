@@ -93,9 +93,7 @@ impl<'a> RibbonGroup<'a> {
                 .align(RowAlign::Center)
                 .show(ui, |ui, _| {
                     craft_ui::layout::place_in_flow(ui, Vec2::new(side, line));
-                    Stack::new().sizing(Sizing::FillWidth).show(ui, |_, _| {});
                     Text::new(self.title.clone()).role(TypeRole::Caption).shade(Shade::Muted).show(ui);
-                    Stack::new().sizing(Sizing::FillWidth).show(ui, |_, _| {});
                     craft_ui::layout::place_in_flow(ui, Vec2::new(side, 0.0));
                 })
                 .output

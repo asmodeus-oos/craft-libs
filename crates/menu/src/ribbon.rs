@@ -551,10 +551,6 @@ impl RibbonMenuRequest {
 }
 
 /// The style of the row's regions: the slide distance and the edge chevrons' width.
-/// How opaque the raised surface lies over the chrome in a looks body fill: 60 %, the old ribbons band (249 over the
-/// 240 bars of the light theme).
-const BODY_LIFT: u8 = 153;
-
 #[derive(Clone, Debug, PartialEq, ComponentStyle)]
 struct RegionStyle {
     #[style(metrics)]
@@ -662,8 +658,8 @@ impl Component for Region {
             start: cx.tokens.space.pad.regular,
             fill: match look.body {
                 RibbonBody::Plain => None,
-                RibbonBody::Band => Some(cx.color(cx.tokens.color.surface.raised.with_alpha(BODY_LIFT))),
-                RibbonBody::Card => Some(cx.color(cx.tokens.color.surface.panel)),
+                RibbonBody::Band => Some(cx.color(cx.tokens.color.surface.panel)),
+                RibbonBody::Card => Some(cx.color(cx.tokens.color.surface.raised)),
                 _ => None,
             },
             radius: cx.tokens.shape.radius.surface,
@@ -679,7 +675,7 @@ impl Component for Region {
         if self.senses { Sense::SURFACE } else { Sense::empty() }
     }
 
-    /// The outer region paints the band's rules, or the card: the chosen surface, rounded with a hairline border, inside its margin.
+    /// The outer region paints the band's floating rounded island, or the card: the chosen surface, rounded, inside its margin.
     fn paint(&mut self, ui: &mut craft_ui::contract::PaintUi<'_>, cx: &Cx<'_, Self>) {
         let Some(fill) = cx.style.fill.filter(|_| self.senses) else { return };
         let draw = ui.draw();
@@ -687,12 +683,10 @@ impl Component for Region {
             let card = craft_behavior::Flow::new(cx.rect, cx.env.direction().is_rtl()).inset(cx.style.inset);
             let shape = craft_ui::primitives::PaintShape::Rect(card, craft_ui::style::UiTokens::corner(cx.style.radius.max(8.0)));
             draw.fill(&shape, fill);
-            draw.stroke(&shape, craft_ui::primitives::StrokeWidth::Thin, draw.role(|c| c.line.border));
             return;
         }
         // Floating rounded island for the ribbon body (matches RustyFiles card aesthetic, zero sharp corners).
-        let inset =
-            if cx.style.inset.start > 0.0 || cx.style.inset.end > 0.0 { cx.style.inset } else { craft_behavior::Insets::new(8.0, 8.0, 2.0, 4.0) };
+        let inset = craft_behavior::Insets::new(8.0, 8.0, 2.0, 2.0);
         let card = craft_behavior::Flow::new(cx.rect, cx.env.direction().is_rtl()).inset(inset);
         let shape = craft_ui::primitives::PaintShape::Rect(card, craft_ui::style::UiTokens::corner(cx.style.radius.max(8.0)));
         draw.fill(&shape, fill);
