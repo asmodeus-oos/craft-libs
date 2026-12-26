@@ -1082,6 +1082,14 @@ fn clean_zoom(zoom: Option<f32>, default: f32) -> f32 {
     }
 }
 
+fn tile_ring_radius(tokens: &craft_theme::Tokens, card: bool, framed: bool, band_framed: bool) -> Stateful<f32> {
+    if card {
+        return Stateful::new(tokens.shape.radius.panel);
+    }
+    let round = if framed && !band_framed { tokens.shape.radius.sm } else { 0.0 };
+    Stateful::new(0.0).on(States::new(round, round, round, round)).when(Flags::CURRENT, round)
+}
+
 impl Component for Tile<'_> {
     const ROLE: Role = Role::LIST_ITEM;
     const OVERLAYS: bool = false;
@@ -1165,8 +1173,7 @@ impl Component for Tile<'_> {
         } else {
             Stateful::new(rest).off(States::new(rest, thin, thin, rest)).on(States::new(thick, thick, thick, thick)).when(Flags::CURRENT, thick)
         };
-        let round = if framed && !band_framed { tokens.shape.radius.sm } else { 0.0 };
-        let ring_radius = Stateful::new(0.0).on(States::new(round, round, round, round)).when(Flags::CURRENT, round);
+        let ring_radius = tile_ring_radius(tokens, key.card, framed, band_framed);
         let gap = if framed && !band_framed { tokens.space.gap.tight } else { 0.0 };
         let ring_gap = Stateful::new(0.0).on(States::new(gap, gap, gap, gap)).when(Flags::CURRENT, gap);
         let halo_width = if key.action_place == TileActionPlace::Band || framed || filled || card_marked {
@@ -1174,7 +1181,7 @@ impl Component for Tile<'_> {
         } else {
             Stateful::new(0.0).on(States::new(thin, thin, thin, thin)).when(Flags::CURRENT, thin)
         };
-        let radius = UiTokens::corner(tokens.shape.radius.control);
+        let radius = UiTokens::corner(if key.card { tokens.shape.radius.panel } else { tokens.shape.radius.control });
         let mut surface = SurfaceLook::new(fill).radius(radius);
         if whole {
             // A band tile, a page card or a whole-card mark: the selected tile is outlined as a whole.

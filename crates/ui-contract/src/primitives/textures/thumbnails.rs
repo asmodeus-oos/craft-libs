@@ -587,7 +587,7 @@ fn paint_placeholder(cx: &ContentPainterCx<'_>, rect: Rect, paper: Option<DataCo
     if let Some(paper) = paper {
         style.fill = paper.0;
     }
-    cx.painter.extend(Surface::shapes(&style, None, rect, Corners::None, cx.direction, cx.pixels_per_point()));
+    cx.painter.extend(Surface::shapes(&style, None, rect, Corners::All, cx.direction, cx.pixels_per_point()));
 }
 
 /// The caption of a picture that has not arrived: "Rendering…", then "Still rendering…" once it has waited
