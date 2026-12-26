@@ -85,16 +85,17 @@ impl<'a> RibbonGroup<'a> {
             Row::new().gap(columns).show(ui, |ui, _| add(ui));
             // The room between the content and the title.
             Stack::new().sizing(Sizing::FillHeight).show(ui, |_, _| {});
-            // The title centred across the group's width as the old ribbon centred it, the launcher's square included:
-            // the row keeps the launcher's room on both sides of the title, so a group as narrow as its title still
-            // centres it clear of the launcher.
+            // The title centred horizontally across the group's width, with the launcher's square reserved symmetrically
+            // on both sides so a narrow group stays centred and never collides with the launcher button.
             title = Row::new()
                 .gap(Gap::None)
                 .fill_width()
                 .align(RowAlign::Center)
                 .show(ui, |ui, _| {
                     craft_ui::layout::place_in_flow(ui, Vec2::new(side, line));
+                    Stack::new().sizing(Sizing::FillWidth).show(ui, |_, _| {});
                     Text::new(self.title.clone()).role(TypeRole::Caption).shade(Shade::Muted).show(ui);
+                    Stack::new().sizing(Sizing::FillWidth).show(ui, |_, _| {});
                     craft_ui::layout::place_in_flow(ui, Vec2::new(side, 0.0));
                 })
                 .output

@@ -663,7 +663,7 @@ impl Component for Region {
             fill: match look.body {
                 RibbonBody::Plain => None,
                 RibbonBody::Band => Some(cx.color(cx.tokens.color.surface.raised.with_alpha(BODY_LIFT))),
-                RibbonBody::Card => Some(cx.color(cx.tokens.color.surface.raised)),
+                RibbonBody::Card => Some(cx.color(cx.tokens.color.surface.panel)),
                 _ => None,
             },
             radius: cx.tokens.shape.radius.surface,
@@ -679,14 +679,15 @@ impl Component for Region {
         if self.senses { Sense::SURFACE } else { Sense::empty() }
     }
 
-    /// The outer region paints the band's rules, or the card: the chosen surface, rounded and edgeless, inside its margin.
+    /// The outer region paints the band's rules, or the card: the chosen surface, rounded with a hairline border, inside its margin.
     fn paint(&mut self, ui: &mut craft_ui::contract::PaintUi<'_>, cx: &Cx<'_, Self>) {
         let Some(fill) = cx.style.fill.filter(|_| self.senses) else { return };
         let draw = ui.draw();
         if cx.env.get::<RibbonLook>().body == RibbonBody::Card {
             let card = craft_behavior::Flow::new(cx.rect, cx.env.direction().is_rtl()).inset(cx.style.inset);
-            let shape = craft_ui::primitives::PaintShape::Rect(card, craft_ui::style::UiTokens::corner(cx.style.radius));
+            let shape = craft_ui::primitives::PaintShape::Rect(card, craft_ui::style::UiTokens::corner(cx.style.radius.max(8.0)));
             draw.fill(&shape, fill);
+            draw.stroke(&shape, craft_ui::primitives::StrokeWidth::Thin, draw.role(|c| c.line.border));
             return;
         }
         // Floating rounded island for the ribbon body (matches RustyFiles card aesthetic, zero sharp corners).
