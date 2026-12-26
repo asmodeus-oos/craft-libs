@@ -59,6 +59,7 @@
 //! connected monitors, and keeps the `window.json` store beside `config.toml` on desktop (memory on the web).
 #![warn(missing_docs)]
 
+pub mod backdrop;
 #[cfg(any(windows, test))]
 mod borderless;
 pub mod capture;
@@ -78,6 +79,7 @@ mod win32;
 
 pub mod restore;
 
+pub use backdrop::{Backdrop, apply_backdrop};
 pub use list::{Closed, WindowId, WindowList};
 pub use lock_state::caps_lock;
 pub use menu::{Document, MenuEntry, WindowMenu};
