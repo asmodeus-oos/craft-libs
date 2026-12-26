@@ -552,9 +552,20 @@ impl WindowHost {
             _ => frame_in(&self.ctx, viewport),
         };
         match frame {
-            Frame::Inset(inset) if !inset.lights_right => {
-                let right = PerViewport::<Record>::with_existing(&self.ctx, viewport, |record| record.lights.lights_right()).unwrap_or(false);
-                Frame::Inset(inset.with_lights_right(right))
+            Frame::Inset(mut inset) => {
+                let (right, measured) = PerViewport::<Record>::with_existing(&self.ctx, viewport, |record| {
+                    let right = record.lights.lights_right();
+                    let measured = record.insets.map_or(0.0, |insets| if right { insets.right } else { insets.left });
+                    (right, measured)
+                })
+                .unwrap_or((false, 0.0));
+                if measured > 0.0 {
+                    inset.leading = inset.leading.max(measured);
+                }
+                if !inset.lights_right && right {
+                    inset = inset.with_lights_right(true);
+                }
+                Frame::Inset(inset)
             }
             frame => frame,
         }
