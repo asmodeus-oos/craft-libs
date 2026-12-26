@@ -658,8 +658,7 @@ impl Component for Region {
             start: cx.tokens.space.pad.regular,
             fill: match look.body {
                 RibbonBody::Plain => None,
-                RibbonBody::Band => Some(cx.color(cx.tokens.color.surface.panel)),
-                RibbonBody::Card => Some(cx.color(cx.tokens.color.surface.raised)),
+                RibbonBody::Band | RibbonBody::Card => Some(cx.color(cx.tokens.color.surface.raised)),
                 _ => None,
             },
             radius: cx.tokens.shape.radius.surface,
